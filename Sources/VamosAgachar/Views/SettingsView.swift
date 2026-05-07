@@ -9,11 +9,19 @@ struct SettingsView: View {
                 Text("Vamos Agachar")
                     .font(.largeTitle.bold())
 
-                Text("Receba um alerta visual e sonoro a cada 1h dentro do período configurado.")
+                Text("Receba um alerta visual e sonoro a cada \(Formatters.interval(from: scheduler.reminderIntervalMinutes)) dentro do período configurado.")
                     .foregroundStyle(.secondary)
             }
 
             VStack(alignment: .leading, spacing: 14) {
+                IntervalPreferenceRow(
+                    title: "Intervalo do timer",
+                    minutes: Binding(
+                        get: { scheduler.reminderIntervalMinutes },
+                        set: { scheduler.updateReminderIntervalMinutes($0) }
+                    )
+                )
+
                 TimePreferenceRow(
                     title: "Início diário",
                     minutes: Binding(
@@ -123,5 +131,40 @@ private struct TimePreferenceRow: View {
                 minutes = ((components.hour ?? 0) * 60) + (components.minute ?? 0)
             }
         )
+    }
+}
+
+private struct IntervalPreferenceRow: View {
+    let title: String
+    @Binding var minutes: Int
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .font(.headline)
+
+            Spacer()
+
+            HStack(spacing: 8) {
+                TextField("Minutos", value: $minutes, format: .number)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 64)
+
+                Text("min")
+                    .foregroundStyle(.secondary)
+
+                Stepper(
+                    "Intervalo",
+                    value: $minutes,
+                    in: SquatReminderPreferences.minReminderIntervalMinutes...SquatReminderPreferences.maxReminderIntervalMinutes,
+                    step: 5
+                )
+                .labelsHidden()
+
+                Text(Formatters.interval(from: minutes))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 72, alignment: .trailing)
+            }
+        }
     }
 }
