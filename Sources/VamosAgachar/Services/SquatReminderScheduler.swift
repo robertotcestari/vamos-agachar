@@ -44,7 +44,7 @@ final class SquatReminderScheduler: ObservableObject {
 
     var menuBarTitle: String {
         if isPaused {
-            return "Agachar pausado"
+            return "Pausado"
         }
 
         guard activePeriod != nil else {

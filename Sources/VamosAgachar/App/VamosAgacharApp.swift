@@ -14,13 +14,7 @@ struct VamosAgacharApp: App {
                 Text(scheduler.menuBarTitle)
             }
         }
-        .menuBarExtraStyle(.menu)
-
-        Window("Configurações", id: "settings") {
-            SettingsView(scheduler: scheduler)
-                .frame(width: 440, height: 430)
-        }
-        .windowResizability(.contentSize)
+        .menuBarExtraStyle(.window)
     }
 }
 
