@@ -30,14 +30,28 @@ Install and configure:
 - A Mac App Store app record in App Store Connect.
 - Bundle ID: `com.robertotcestari.VamosAgachar`, or update scripts/config to your final Bundle ID.
 - Certificate: `Apple Distribution`.
-- Certificate: `3rd Party Mac Developer Installer`, if producing `.pkg` locally.
+- Certificate: `Mac Installer Distribution`, if producing `.pkg` locally. Older tooling may display this as `3rd Party Mac Developer Installer`.
 - A Mac App Store provisioning profile for this Bundle ID, if your signing flow requires it.
 - Xcode command line tools fully initialized.
 
-Current machine blockers observed during preparation:
+Current machine status observed during preparation:
 
-- `security find-identity -p codesigning -v` returned `0 valid identities found`.
-- `xcodebuild -list` failed because Xcode could not load `IDESimulatorFoundation` and suggested `xcodebuild -runFirstLaunch`.
+- Xcode is now initialized and `xcodebuild -list` sees the `VamosAgachar` scheme.
+- `xcodebuild -scheme VamosAgachar -destination platform=macOS build` succeeds.
+- In the Codex shell, `security find-identity -p codesigning -v` still returned `0 valid identities found`, but the same machine successfully signed/notarized via Terminal using the Developer ID flow.
+
+## Diagnose App Store Readiness
+
+Create a local ignored `.env.appstore` file based on `.env.appstore.example`,
+then run:
+
+```bash
+./script/diagnose_app_store_readiness.sh
+```
+
+This checks Xcode, visible code-signing identities, expected App Store
+identities, provisioning profile path, release build, bundle metadata, and pkg
+signature if a pkg is produced.
 
 ## Build A Release App Bundle
 
@@ -83,18 +97,19 @@ the ticket to the `.app`.
 After installing certificates, run:
 
 ```bash
-APP_STORE_SIGNING_IDENTITY="Apple Distribution: Your Name (TEAMID)" \
-APP_STORE_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Your Name (TEAMID)" \
 ./script/package_app_store.sh
 ```
 
-If you have a provisioning profile:
+The script loads `.env.signing` first and `.env.appstore` second, so App Store
+specific values can override the Developer ID defaults without touching secrets
+in Git.
 
-```bash
+Example `.env.appstore`:
+
+```dotenv
 APP_STORE_PROVISIONING_PROFILE="/path/to/profile.provisionprofile" \
 APP_STORE_SIGNING_IDENTITY="Apple Distribution: Your Name (TEAMID)" \
-APP_STORE_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Your Name (TEAMID)" \
-./script/package_app_store.sh
+APP_STORE_INSTALLER_IDENTITY="Mac Installer Distribution: Your Name (TEAMID)"
 ```
 
 This additionally creates:
@@ -117,8 +132,40 @@ Use Transporter or `xcrun altool`/App Store Connect workflows after Xcode creden
 
 1. Create the app record in App Store Connect.
 2. Confirm Bundle ID and SKU.
-3. Upload `dist/app-store/VamosAgachar.pkg` with Transporter.
-4. Fill screenshots, description, privacy, age rating, support URL, and review notes.
+3. Validate `dist/app-store/VamosAgachar.pkg` with `./script/validate_app_store_upload.sh`.
+4. Upload `dist/app-store/VamosAgachar.pkg` with `./script/upload_app_store.sh` or Transporter.
+5. Fill screenshots, description, privacy, age rating, support URL, and review notes.
+
+Provider discovered locally:
+
+```text
+Provider: Trilhante Educacao Ltda
+Provider public ID: 24e2f3ee-d98a-4594-a5b7-09a1ed631932
+WWDR Team ID: 3MVPY5WN47
+```
+
+The macOS app record was created with:
+
+```text
+Name: Vamos Agachar
+Bundle ID: com.robertotcestari.VamosAgachar
+SKU: vamos-agachar-mac
+Platform: macOS
+Primary language: Portuguese (Brazil) or English (US)
+```
+
+The App Store package upload succeeded:
+
+```text
+Delivery UUID: 44b5e931-ad99-48b2-a080-073deb29813a
+Build status: VALID_BINARY
+Import status: VALID
+Audience: APP_STORE_ELIGIBLE
+```
+
+The validation/upload warning about TestFlight is expected for the current
+package because it does not embed a provisioning profile. The build is still
+eligible for App Store distribution.
 
 ## App Review Notes Draft
 

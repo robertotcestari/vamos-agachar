@@ -54,7 +54,8 @@ final class AlertCoordinator: NSObject, UNUserNotificationCenterDelegate {
                 }
             )
 
-            panel.makeKeyAndOrderFront(nil)
+            panel.setFrame(centeredAlertRect(in: screen.visibleFrame), display: true)
+            panel.orderFrontRegardless()
             return panel
         }
 
@@ -78,11 +79,9 @@ final class AlertCoordinator: NSObject, UNUserNotificationCenterDelegate {
 }
 
 private final class SquatReminderPanel: NSPanel {
-    private let onAcknowledge: () -> Void
+    private var onAcknowledge: () -> Void = {}
 
     init(contentRect: NSRect, onAcknowledge: @escaping () -> Void) {
-        self.onAcknowledge = onAcknowledge
-
         super.init(
             contentRect: contentRect,
             styleMask: [.titled, .fullSizeContentView],
@@ -90,11 +89,32 @@ private final class SquatReminderPanel: NSPanel {
             defer: false
         )
 
+        self.onAcknowledge = onAcknowledge
+        configurePanel()
+    }
+
+    override init(
+        contentRect: NSRect,
+        styleMask style: NSWindow.StyleMask,
+        backing backingStoreType: NSWindow.BackingStoreType,
+        defer flag: Bool
+    ) {
+        super.init(
+            contentRect: contentRect,
+            styleMask: style,
+            backing: backingStoreType,
+            defer: flag
+        )
+
+        configurePanel()
+    }
+
+    private func configurePanel() {
         title = "Hora de agachar"
         level = .statusBar
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        collectionBehavior = [.fullScreenAuxiliary, .transient]
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         standardWindowButton(.closeButton)?.isHidden = true

@@ -2,4 +2,7 @@
 dist/
 .DS_Store
 .env.signing
+.env.appstore
 .codex/
+.swiftpm/
+.playwright-mcp/

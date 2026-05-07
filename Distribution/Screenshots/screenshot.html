@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    width: 1440px; height: 900px; margin: 0; overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(circle at 82% 12%, rgba(214,239,229,.9), transparent 34%),
+      radial-gradient(circle at 8% 86%, rgba(253,226,200,.85), transparent 36%),
+      radial-gradient(circle at 78% 88%, rgba(231,225,255,.8), transparent 30%),
+      linear-gradient(180deg, #f8f5ee 0%, #e9efe7 100%);
+    color: #15231f;
+    position: relative;
+  }
+  h1 { position: absolute; left: 88px; top: 76px; margin: 0; font-size: 74px; letter-spacing: -3px; }
+  .sub { position: absolute; left: 92px; top: 178px; font-size: 30px; color: #4a5b55; width: 680px; line-height: 1.22; }
+  .menubar { position: absolute; left: 760px; top: 92px; width: 520px; height: 58px; border: 1px solid #e4e0d8; border-radius: 24px; background: rgba(255,255,252,.82); box-shadow: 0 18px 48px rgba(41,55,48,.08); }
+  .pill { position: absolute; left: 30px; top: 10px; width: 160px; height: 38px; border-radius: 19px; background: #ebf7f1; display:flex; align-items:center; gap: 10px; padding-left: 14px; color:#1f8a70; font-weight:800; font-size:20px; }
+  .pill img { width: 30px; height:30px; }
+  .baritem { position:absolute; top:18px; color:#55635f; font-size:18px; }
+  .window { position:absolute; left: 666px; top: 256px; width: 650px; height: 480px; border-radius: 28px; background:#fff; border:1px solid #dedbd4; box-shadow: 0 30px 90px rgba(27,44,37,.20); overflow:hidden; }
+  .titlebar { height:62px; background:#f5f2ec; border-bottom:1px solid #e8e3da; position:relative; }
+  .dot { position:absolute; top:22px; width:16px; height:16px; border-radius:50%; }
+  .window-title { position:absolute; left:0; right:0; text-align:center; top:19px; color:#64716c; font-weight:800; font-size:19px; }
+  .content { padding: 42px 54px; }
+  .content h2 { font-size:38px; margin:0 0 10px; letter-spacing:-1px; }
+  .content p { color:#65736e; margin:0 0 34px; font-size:20px; line-height:1.35; }
+  .row { display:flex; align-items:center; justify-content:space-between; margin: 0 0 30px; font-size:26px; font-weight:800; }
+  .time { font-size:22px; padding: 9px 28px; border-radius:12px; border:1px solid #dbe6df; background:#f1f5f2; color:#1f332c; }
+  .status { margin-top: 34px; border:1px solid #cfe7da; background:#eef8f2; border-radius:20px; padding: 20px 24px; display:flex; justify-content:space-between; align-items:center; }
+  .status strong { font-size:24px; display:block; margin-bottom:5px; }
+  .status span { color:#5d7069; font-size:18px; }
+  .toggle { width:60px; height:32px; background:#1f8a70; border-radius:16px; position:relative; }
+  .toggle:after { content:""; position:absolute; right:2px; top:2px; width:28px; height:28px; border-radius:50%; background:#fff; }
+  .alert { position:absolute; left: 96px; top: 330px; width: 420px; height: 220px; border-radius:32px; background:#fff; border:1px solid #e7e1d8; box-shadow:0 30px 80px rgba(40, 31, 20, .12); }
+  .alert img { position:absolute; left:36px; top:38px; width:86px; height:86px; }
+  .alert h3 { position:absolute; left:145px; top:42px; margin:0; font-size:30px; letter-spacing:-.6px; }
+  .alert p { position:absolute; left:145px; top:89px; width:230px; margin:0; font-size:18px; color:#5c6d67; line-height:1.28; }
+  .button { position:absolute; right:50px; bottom:30px; width:120px; height:40px; border-radius:14px; background:#1f8a70; color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; }
+  .cards { position:absolute; left:90px; top:655px; display:flex; gap:35px; }
+  .card { width:170px; height:130px; border-radius:26px; border:1px solid #e4ded2; background:rgba(255,255,255,.78); padding:22px 28px; box-shadow:0 18px 50px rgba(50,50,40,.08); }
+  .big { color:#1f8a70; font-weight:900; font-size:34px; margin-bottom:12px; }
+  .card span { font-size:18px; color:#40514b; line-height:1.25; display:block; }
+</style>
+</head>
+<body>
+<h1>Vamos Agachar</h1>
+<div class="sub">Um lembrete discreto no menu bar para você levantar e se movimentar a cada hora.</div>
+<div class="menubar">
+  <div class="pill"><img src="../../Assets/AppIcon/app-icon-master.png" />42min</div>
+  <div class="baritem" style="left:260px">Wi‑Fi</div>
+  <div class="baritem" style="left:342px">100%</div>
+  <div class="baritem" style="left:430px">16:26</div>
+</div>
+<div class="alert">
+  <img src="../../Assets/AppIcon/app-icon-master.png" />
+  <h3>Hora de agachar</h3>
+  <p>Já passou 1h. Pausa rápida para se mexer.</p>
+  <div class="button">Já vou</div>
+</div>
+<div class="cards">
+  <div class="card"><div class="big">1h</div><span>Alertas de hora em hora</span></div>
+  <div class="card"><div class="big">7–18</div><span>Janela diária configurável</span></div>
+  <div class="card"><div class="big">⏸</div><span>Pause quando precisar</span></div>
+</div>
+<div class="window">
+  <div class="titlebar">
+    <div class="dot" style="left:28px;background:#ff5f57"></div>
+    <div class="dot" style="left:58px;background:#ffbd2e"></div>
+    <div class="dot" style="left:88px;background:#28c840"></div>
+    <div class="window-title">Configurações</div>
+  </div>
+  <div class="content">
+    <h2>Vamos Agachar</h2>
+    <p>Receba um alerta visual e sonoro a cada 1h dentro do período configurado.</p>
+    <div class="row"><div>Início diário</div><div class="time">07:00</div></div>
+    <div class="row"><div>Fim diário</div><div class="time">18:00</div></div>
+    <div class="status">
+      <div><strong>Abrir ao iniciar sessão</strong><span>O app recomeça automaticamente todos os dias.</span></div>
+      <div class="toggle"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -8,6 +8,8 @@ BUILD_NUMBER="${BUILD_NUMBER:-1}"
 MIN_SYSTEM_VERSION="13.0"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOCAL_SIGNING_ENV="$ROOT_DIR/.env.signing"
+LOCAL_APPSTORE_ENV="$ROOT_DIR/.env.appstore"
 DIST_DIR="$ROOT_DIR/dist/app-store"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 APP_CONTENTS="$APP_BUNDLE/Contents"
@@ -17,6 +19,21 @@ APP_BINARY="$APP_MACOS/$APP_NAME"
 INFO_PLIST="$APP_CONTENTS/Info.plist"
 ENTITLEMENTS="$ROOT_DIR/Config/AppStore.entitlements"
 RESOURCE_BUNDLE_NAME="${APP_NAME}_${APP_NAME}.bundle"
+
+if [[ -f "$LOCAL_SIGNING_ENV" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "$LOCAL_SIGNING_ENV"
+  set +a
+fi
+
+if [[ -f "$LOCAL_APPSTORE_ENV" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "$LOCAL_APPSTORE_ENV"
+  set +a
+fi
+
 SIGNING_IDENTITY="${APP_STORE_SIGNING_IDENTITY:-}"
 INSTALLER_IDENTITY="${APP_STORE_INSTALLER_IDENTITY:-}"
 PROVISIONING_PROFILE="${APP_STORE_PROVISIONING_PROFILE:-}"
@@ -84,12 +101,14 @@ PLIST
 
 if [[ -n "$SIGNING_IDENTITY" ]]; then
   codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGNING_IDENTITY" "$APP_BUNDLE"
+  codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
 else
   echo "Created unsigned app bundle. Set APP_STORE_SIGNING_IDENTITY to sign it."
 fi
 
 if [[ -n "$INSTALLER_IDENTITY" ]]; then
   productbuild --component "$APP_BUNDLE" /Applications --sign "$INSTALLER_IDENTITY" "$DIST_DIR/$APP_NAME.pkg"
+  pkgutil --check-signature "$DIST_DIR/$APP_NAME.pkg"
 else
   echo "Skipped pkg creation. Set APP_STORE_INSTALLER_IDENTITY to create a signed App Store pkg."
 fi
