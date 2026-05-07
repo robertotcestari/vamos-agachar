@@ -10,9 +10,9 @@ final class AlertCoordinator: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    func fireSquatReminder() {
+    func fireSquatReminder(intervalDescription: String) {
         NSSound(named: .init("Glass"))?.play()
-        showSystemNotification()
+        showSystemNotification(intervalDescription: intervalDescription)
 
         DispatchQueue.main.async {
             self.showAlertOnEveryScreen()
@@ -26,10 +26,10 @@ final class AlertCoordinator: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .sound]
     }
 
-    private func showSystemNotification() {
+    private func showSystemNotification(intervalDescription: String) {
         let content = UNMutableNotificationContent()
         content.title = "Hora dos agachamentos"
-        content.body = "Já passou 1h. Pausa rápida para se mexer."
+        content.body = "Já passou \(intervalDescription). Pausa rápida para se mexer."
         content.sound = .default
 
         let request = UNNotificationRequest(

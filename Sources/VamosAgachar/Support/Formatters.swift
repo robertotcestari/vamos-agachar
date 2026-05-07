@@ -38,4 +38,19 @@ enum Formatters {
         let date = Calendar.current.startOfDay(for: Date()).addingTimeInterval(TimeInterval(minutes * 60))
         return clock.string(from: date)
     }
+
+    static func interval(from minutes: Int) -> String {
+        let hours = minutes / 60
+        let remainingMinutes = minutes % 60
+
+        if hours > 0, remainingMinutes > 0 {
+            return "\(hours)h \(remainingMinutes)min"
+        }
+
+        if hours > 0 {
+            return "\(hours)h"
+        }
+
+        return "\(minutes)min"
+    }
 }

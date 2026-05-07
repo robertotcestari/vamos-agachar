@@ -5,6 +5,7 @@ final class SquatReminderScheduler: ObservableObject {
     @Published var now = Date()
     @Published var startMinutes: Int
     @Published var endMinutes: Int
+    @Published var reminderIntervalMinutes: Int
     @Published private(set) var nextFireDate: Date?
     @Published private(set) var activePeriod: ActivePeriod?
     @Published private(set) var launchAtLoginEnabled = false
@@ -29,6 +30,7 @@ final class SquatReminderScheduler: ObservableObject {
         preferences = loaded
         startMinutes = loaded.startMinutes
         endMinutes = loaded.endMinutes
+        reminderIntervalMinutes = loaded.reminderIntervalMinutes
         isPaused = loaded.isPaused
 
         startTicker()
@@ -99,6 +101,13 @@ final class SquatReminderScheduler: ObservableObject {
         resetSchedule()
     }
 
+    func updateReminderIntervalMinutes(_ minutes: Int) {
+        reminderIntervalMinutes = SquatReminderPreferences.clampReminderIntervalMinutes(minutes)
+        preferences.reminderIntervalMinutes = reminderIntervalMinutes
+        preferences.save()
+        resetSchedule()
+    }
+
     func togglePause() {
         if isPaused {
             resume()
@@ -108,9 +117,9 @@ final class SquatReminderScheduler: ObservableObject {
     }
 
     func fireNow() {
-        alertCoordinator.fireSquatReminder()
+        alertCoordinator.fireSquatReminder(intervalDescription: reminderIntervalDescription)
         if activePeriod != nil, !isPaused {
-            nextFireDate = Date().addingTimeInterval(SquatReminderPreferences.reminderInterval)
+            nextFireDate = Date().addingTimeInterval(reminderInterval)
         }
     }
 
@@ -141,7 +150,7 @@ final class SquatReminderScheduler: ObservableObject {
         isPaused = false
 
         if activePeriod != nil {
-            nextFireDate = now.addingTimeInterval(pausedRemaining ?? SquatReminderPreferences.reminderInterval)
+            nextFireDate = now.addingTimeInterval(pausedRemaining ?? reminderInterval)
         } else {
             nextFireDate = nil
         }
@@ -183,7 +192,7 @@ final class SquatReminderScheduler: ObservableObject {
         if activePeriodID != period.id {
             activePeriodID = period.id
             if !isPaused {
-                nextFireDate = nextHourlyFireDate(in: period, after: now)
+                nextFireDate = nextReminderFireDate(in: period, after: now)
             }
         }
 
@@ -192,19 +201,19 @@ final class SquatReminderScheduler: ObservableObject {
         }
 
         if nextFireDate == nil {
-            nextFireDate = nextHourlyFireDate(in: period, after: now)
+            nextFireDate = nextReminderFireDate(in: period, after: now)
         }
 
         guard shouldFire, let fireDate = nextFireDate, now >= fireDate else {
             return
         }
 
-        alertCoordinator.fireSquatReminder()
-        nextFireDate = nextHourlyFireDate(in: period, after: now.addingTimeInterval(1))
+        alertCoordinator.fireSquatReminder(intervalDescription: reminderIntervalDescription)
+        nextFireDate = nextReminderFireDate(in: period, after: now.addingTimeInterval(1))
     }
 
-    private func nextHourlyFireDate(in period: ActivePeriod, after date: Date) -> Date? {
-        let interval = SquatReminderPreferences.reminderInterval
+    private func nextReminderFireDate(in period: ActivePeriod, after date: Date) -> Date? {
+        let interval = reminderInterval
         let elapsed = max(0, date.timeIntervalSince(period.start))
         let completedIntervals = floor(elapsed / interval)
         var candidate = period.start.addingTimeInterval((completedIntervals + 1) * interval)
@@ -249,5 +258,13 @@ final class SquatReminderScheduler: ObservableObject {
 
     private func clampDayMinutes(_ minutes: Int) -> Int {
         min(max(minutes, 0), (24 * 60) - 1)
+    }
+
+    private var reminderInterval: TimeInterval {
+        TimeInterval(reminderIntervalMinutes * 60)
+    }
+
+    private var reminderIntervalDescription: String {
+        Formatters.interval(from: reminderIntervalMinutes)
     }
 }
